@@ -11,6 +11,24 @@ export interface CloudinaryUploadResult {
   resource_type: string;
   bytes: number;
   created_at: string;
+  original_filename?: string;
+  context?: {
+    alt?: string;
+    custom?: {
+      alt?: string;
+    };
+  };
+  info?: {
+    detection?: {
+      captioning?: {
+        status?: string;
+        data?: {
+          caption?: string;
+        };
+        model_version?: number | string;
+      };
+    };
+  };
 }
 
 interface UploadWidgetProps {
@@ -70,6 +88,9 @@ export function UploadWidget({
           cloudName: import.meta.env.VITE_CLOUDINARY_CLOUD_NAME,
           uploadPreset: uploadPreset || undefined,
           sources: ['local', 'camera', 'url'],
+          resourceType: 'image',
+          clientAllowedFormats: ['image'],
+          maxImageFileSize: 10_000_000,
           multiple: false,
         },
         (error: CloudinaryWidgetError | null, result: CloudinaryWidgetResult | null) => {

@@ -11,6 +11,11 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
+  server: {
+    proxy: {
+      '/api': 'http://localhost:8787',
+    },
+  },
   define: {
     // Analytics: Mark this project as created via create-cloudinary-react CLI
     'process.env.CLOUDINARY_SOURCE': '"cli"',

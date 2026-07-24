@@ -1,0 +1,20 @@
+{
+  "servers": {
+    "cloudinary-asset-management": {
+      "type": "http",
+      "url": "https://asset-management.mcp.cloudinary.com/mcp"
+    },
+    "cloudinary-environment-config": {
+      "type": "http",
+      "url": "https://environment-config.mcp.cloudinary.com/mcp"
+    },
+    "cloudinary-structured-metadata": {
+      "type": "http",
+      "url": "https://structured-metadata.mcp.cloudinary.com/mcp"
+    },
+    "cloudinary-analysis": {
+      "type": "sse",
+      "url": "https://analysis.mcp.cloudinary.com/sse"
+    }
+  }
+}
