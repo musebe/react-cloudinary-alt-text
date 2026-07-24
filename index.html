@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Auto-generate accessible alt text for every image uploaded to Cloudinary."
+    />
+    <meta name="theme-color" content="#f7f6f2" />
+    <title>Altelier — Cloudinary AI Alt Text</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <!-- Cloudinary upload widget - load early so it's ready before React; avoids races with other components -->
+    <script src="https://upload-widget.cloudinary.com/global/all.js" async></script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
