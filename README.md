@@ -97,10 +97,11 @@ CLOUDINARY_CLOUD_NAME=your_cloud_name_here
 CLOUDINARY_API_KEY=your_api_key_here
 CLOUDINARY_API_SECRET=your_api_secret_here
 CLOUDINARY_ASSET_FOLDER=altelier-blog
+ALTELIER_DELETE_TOKEN=your_long_random_delete_token_here
 PORT=8787
 ```
 
-Never prefix the API secret with `VITE_`. Vite includes every `VITE_` variable in browser code.
+Never prefix the API secret or delete token with `VITE_`. Vite includes every `VITE_` variable in browser code.
 
 ## Run the project
 
@@ -178,7 +179,37 @@ The server verifies that every asset belongs to `altelier-blog`, deletes the sel
 | `GET` | `/api/assets/metadata` | Verify stored alt metadata and tags |
 | `DELETE` | `/api/assets` | Delete selected folder assets |
 
-All authenticated Cloudinary operations run in `server/index.ts`. The API key and secret never enter the React bundle.
+All authenticated Cloudinary operations run in `server/app.ts`. The API key and secret never enter the React bundle.
+
+## Deploy to Vercel
+
+The repository includes a Vite build configuration and a catch-all Vercel Function. Vercel serves `dist` as the frontend and sends `/api/*` requests to the shared Express application.
+
+Add these environment variables in **Vercel → Project → Settings → Environment Variables**:
+
+- `VITE_CLOUDINARY_CLOUD_NAME`
+- `VITE_CLOUDINARY_UPLOAD_PRESET`
+- `CLOUDINARY_CLOUD_NAME`
+- `CLOUDINARY_API_KEY`
+- `CLOUDINARY_API_SECRET`
+- `CLOUDINARY_ASSET_FOLDER`
+- `ALTELIER_DELETE_TOKEN`
+
+Do not add `PORT`. Vercel manages the function runtime.
+
+Generate the delete token before adding it to Vercel:
+
+```bash
+openssl rand -hex 32
+```
+
+Deploy a preview from the repository root:
+
+```bash
+vercel
+```
+
+See [Deploy Altelier to Vercel](docs/VERCEL_DEPLOYMENT.md) for Git deployment, environment scopes, and post-deployment checks.
 
 ## Available commands
 
@@ -206,10 +237,15 @@ src/
 ├── types/
 │   └── assets.ts
 └── App.tsx
+api/
+└── [...path].ts
 server/
+├── app.ts
 └── index.ts
 docs/
-└── ALT_TEXT_WORKFLOW.md
+├── ALT_TEXT_WORKFLOW.md
+└── VERCEL_DEPLOYMENT.md
+vercel.json
 ```
 
 ## Connect Cloudinary MCP servers

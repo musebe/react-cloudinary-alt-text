@@ -34,6 +34,21 @@ interface AssetLibraryProps {
   refreshToken?: string
 }
 
+async function readApiResponse<T>(response: Response): Promise<T> {
+  const contentType = response.headers.get('content-type') ?? ''
+
+  if (!contentType.includes('application/json')) {
+    const fallbackMessage =
+      response.status >= 500
+        ? 'The deployed API function could not start. Check the Vercel function logs, environment variables, and latest deployment.'
+        : 'The API returned an unexpected response.'
+
+    throw new Error(fallbackMessage)
+  }
+
+  return (await response.json()) as T
+}
+
 function formatBytes(bytes: number) {
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
@@ -198,9 +213,10 @@ export function AssetLibrary({ refreshToken }: AssetLibraryProps) {
           signal: controller.signal,
           cache: 'no-store',
         })
-        const body = (await response.json()) as
+        const body = await readApiResponse<
           | AssetLibraryResponse
           | { error?: string; code?: string }
+        >(response)
 
         if (!response.ok) {
           throw new Error(
@@ -285,6 +301,12 @@ export function AssetLibrary({ refreshToken }: AssetLibraryProps) {
     )
     if (!confirmed) return
 
+    const deleteToken = data?.deletionRequiresToken
+      ? (window.prompt('Enter the admin delete token for this deployment.') ??
+        '')
+      : ''
+    if (data?.deletionRequiresToken && !deleteToken) return
+
     setDeleting(true)
     setDeleteError(null)
     setDeleteMessage(null)
@@ -292,13 +314,16 @@ export function AssetLibrary({ refreshToken }: AssetLibraryProps) {
     try {
       const response = await fetch('/api/assets', {
         method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-altelier-delete-token': deleteToken,
+        },
         body: JSON.stringify({ assetIds: [...selectedAssetIds] }),
       })
-      const body = (await response.json()) as {
+      const body = await readApiResponse<{
         count?: number
         error?: string
-      }
+      }>(response)
 
       if (!response.ok) {
         throw new Error(body.error ?? 'Could not delete the selected images.')
@@ -457,8 +482,17 @@ export function AssetLibrary({ refreshToken }: AssetLibraryProps) {
               {error}
             </p>
             <p className="mt-4 text-sm font-medium">
-              Add the server-only Cloudinary API key and secret to <code>.env</code>,
-              then restart the app.
+              {import.meta.env.PROD ? (
+                <>
+                  Add the Cloudinary server credentials in Vercel, then redeploy
+                  the project.
+                </>
+              ) : (
+                <>
+                  Add the server-only Cloudinary API key and secret to{' '}
+                  <code>.env</code>, then restart the app.
+                </>
+              )}
             </p>
           </div>
         ) : null}

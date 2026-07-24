@@ -239,6 +239,11 @@ Each card has a selection control. Bulk deletion:
 
 The API secret never reaches the React application.
 
+On a Vercel deployment, `ALTELIER_DELETE_TOKEN` protects the delete endpoint.
+The interface requests the token immediately before deletion and does not
+store it in browser storage. Local development can omit the token; Vercel
+requires it before destructive actions.
+
 ## Test the generated alt text
 
 1. Start the app with `npm run dev`.

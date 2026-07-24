@@ -17,6 +17,7 @@ export interface AssetLibraryResponse {
   assets: LibraryAsset[]
   folder: string
   total: number
+  deletionRequiresToken: boolean
 }
 
 export interface StoredAssetMetadata {
